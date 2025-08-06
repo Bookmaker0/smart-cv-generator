@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Smart CV Generator{% endblock %}
+
+{% block content %}
+
+<!-- Add Animate.css in <head> (if not already included in base.html) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<!-- HERO SECTION -->
+<section class="hero d-flex flex-column justify-content-center align-items-center text-center animate__animated animate__fadeIn"
+  style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; min-height: 80vh; position: relative; overflow: hidden;">
+
+  <!-- Decorative Shapes -->
+  <div style="position: absolute; top:-100px; left:-100px; width:300px; height:300px; background: rgba(255,255,255,0.05); border-radius:50%;"></div>
+  <div style="position: absolute; bottom:-120px; right:-80px; width:250px; height:250px; background: rgba(255,255,255,0.05); border-radius:50%;"></div>
+
+  <img src="{{ url_for('static', filename='logo.png') }}" alt="Smart CV Logo" class="mb-4" style="width:90px; height:auto;">
+  <h1 class="fw-bold animate__animated animate__fadeInDown" style="font-size:3rem; line-height:1.2;">
+    Build a Stunning CV in Minutes
+  </h1>
+  <p class="lead mt-3" style="max-width:680px; opacity:0.9;">
+    Professional templates, AI-powered content, and instant PDF downloads. 
+    Your dream job starts with a winning CV.
+  </p>
+
+  <div class="mt-4">
+    {% if session.get('username') %}
+      <p class="fw-semibold mb-3">Welcome back, {{ session['username'] }}! Ready to level up your career?</p>
+      <a href="{{ url_for('generate_cv') }}" class="btn btn-light btn-lg me-2 shadow" aria-label="Start Building CV">🚀 Start Building</a>
+      <a href="{{ url_for('profile') }}" class="btn btn-outline-light btn-lg" aria-label="View My CVs">📄 My CVs</a>
+    {% else %}
+      <a href="{{ url_for('signup') }}" class="btn btn-warning btn-lg me-2 shadow" aria-label="Create Free CV">✨ Create Free CV</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg" aria-label="Login">🔑 Login</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- HOW IT WORKS SECTION -->
+<section class="container text-center py-5">
+  <h2 class="fw-bold mb-4" style="color:#1e3c72;">How It Works</h2>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card p-4 border-0 shadow-sm h-100 hover-shadow">
+        <div class="fs-1 text-primary mb-2" aria-hidden="true">📝</div>
+        <h5 class="fw-semibold">1. Enter Your Details</h5>
+        <p class="text-muted small">Fill out your personal info, skills, and work experience in a simple guided form.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-4 border-0 shadow-sm h-100 hover-shadow">
+        <div class="fs-1 text-success mb-2" aria-hidden="true">👀</div>
+        <h5 class="fw-semibold">2. Live Preview</h5>
+        <p class="text-muted small">Watch your CV update in real-time with a sleek professional layout.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-4 border-0 shadow-sm h-100 hover-shadow">
+        <div class="fs-1 text-warning mb-2" aria-hidden="true">⬇️</div>
+        <h5 class="fw-semibold">3. Download & Share</h5>
+        <p class="text-muted small">Instantly download a polished PDF CV you can share with employers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="py-5" style="background: #f3f6fb;">
+  <div class="container text-center">
+    <h3 class="fw-bold mb-5" style="color:#1e3c72;">💬 Loved by Job Seekers</h3>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0 p-4 h-100">
+          <p class="fst-italic">“This tool saved me hours! My CV looks so professional now.”</p>
+          <h6 class="mt-3 fw-semibold">Sarah J.</h6>
+          <small class="text-muted">Marketing Specialist</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0 p-4 h-100">
+          <p class="fst-italic">“Simple, fast, and elegant. Got a new job in 2 weeks!”</p>
+          <h6 class="mt-3 fw-semibold">Michael K.</h6>
+          <small class="text-muted">Software Engineer</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0 p-4 h-100">
+          <p class="fst-italic">“Highly recommended for anyone job hunting. Love the templates!”</p>
+          <h6 class="mt-3 fw-semibold">Linda A.</h6>
+          <small class="text-muted">HR Manager</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUSTED BY -->
+<section class="container text-center py-5">
+  <h3 class="fw-bold mb-2" style="color:#1e3c72;">Trusted by Job Seekers Worldwide</h3>
+  <p class="text-muted">Over <strong>500+ CVs</strong> generated successfully</p>
+  <div class="d-flex justify-content-center flex-wrap gap-4 mt-4 opacity-75">
+    <img src="https://dummyimage.com/100x40/ddd/555&text=Indeed" alt="Indeed Logo" />
+    <img src="https://dummyimage.com/100x40/ddd/555&text=LinkedIn" alt="LinkedIn Logo" />
+    <img src="https://dummyimage.com/100x40/ddd/555&text=Glassdoor" alt="Glassdoor Logo" />
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="text-center py-5" style="background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%); color: white;">
+  {% if not session.get('username') %}
+    <h3 class="fw-bold mb-3">Ready to Land Your Dream Job?</h3>
+    <p class="mb-4">Join thousands of professionals using Smart CV to build stunning resumes.</p>
+    <a href="{{ url_for('signup') }}" class="btn btn-warning btn-lg shadow" aria-label="Sign Up Now">✨ Create Your Free Account</a>
+  {% else %}
+    <h3 class="fw-bold">Welcome back {{ session['username'] }}!</h3>
+    <p class="mb-4">Your next opportunity is just one CV away.</p>
+    <a href="{{ url_for('generate_cv') }}" class="btn btn-light btn-lg shadow" aria-label="Generate CV">🚀 Build a New CV</a>
+  {% endif %}
+</section>
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+

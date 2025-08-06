@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}My CVs - Smart CV{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h2 class="mb-4 text-center"> My Generated CVs</h2>
+
+  {% if cv_files %}
+    <div class="table-responsive shadow-sm rounded">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>File Name</th>
+            <th>Size</th>
+            <th>Generated On</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for file in cv_files %}
+          <tr>
+            <td>{{ loop.index }}</td>
+
+            <!-- File Name -->
+            <td class="fw-semibold text-primary">{{ file.name }}</td>
+
+            <!-- File Size -->
+            <td>{{ file.size }}</td>
+
+            <!-- Generated Date -->
+            <td>{{ file.date }}</td>
+
+            <!-- Actions -->
+            <td class="text-center">
+              <a href="{{ url_for('view_pdf', filename=file.name) }}" class="btn btn-sm btn-primary">
+                <i class="bi bi-eye"></i> View
+              </a>
+
+              <a href="{{ url_for('download_pdf', filename=file.name) }}" class="btn btn-sm btn-success">
+                <i class="bi bi-download"></i> Download
+              </a>
+              
+              <form method="POST" action="{{ url_for('delete_cv', filename=file.name) }}" class="d-inline"
+                    onsubmit="return confirm('❌ Delete {{ file.name }} permanently?');">
+                <button type="submit" class="btn btn-sm btn-danger">
+                  <i class="bi bi-trash"></i> Delete
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center shadow-sm">
+      You haven’t generated any CVs yet. 
+      <a href="{{ url_for('generate_cv') }}" class="btn btn-sm btn-primary ms-2">
+        <i class="bi bi-pencil-square"></i> Build One Now
+      </a>
+    </div>
+  {% endif %}
+
+  <div class="mt-4 text-center">
+    <a href="{{ url_for('generate_cv') }}" class="btn btn-primary">
+      <i class="bi bi-plus-circle"></i> Generate New CV
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+
+
+

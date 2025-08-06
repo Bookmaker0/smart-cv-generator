@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{% block title %}Smart CV Generator{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+
+  <style>
+    /* Navbar */
+    .navbar-custom {
+      background: linear-gradient(90deg, #f8f9fa, #e9ecef);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.3rem;
+      color: #0d6efd !important;
+    }
+
+    .navbar-nav .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s ease-in-out;
+    }
+
+    .navbar-nav .nav-link:hover {
+      color: #0d6efd;
+    }
+
+    /* Flash message styling */
+    .flash-container {
+      margin-top: 10px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 10px;
+      font-size: 14px;
+      color: #6c757d;
+      border-top: 1px solid #e9ecef;
+      margin-top: 50px;
+    }
+  </style>
+
+  {% block style %}{% endblock %}
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-light navbar-custom px-3">
+    <a class="navbar-brand fw-bold" href="{{ url_for('home') }}">
+      <i class="bi bi-pencil-square text-primary"></i> VitaPro
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+
+        {% if session.get('username') %}
+          <!-- Profile Icon + Greeting -->
+          <li class="nav-item d-flex align-items-center me-2">
+            <i class="bi bi-person-circle text-primary fs-5 me-1"></i>
+            <span class="nav-link">Hi, {{ session['username'] }}</span>
+          </li>
+
+          <!-- My CVs -->
+          <li class="nav-item">
+            <a href="{{ url_for('profile') }}" class="nav-link">
+              <i class="bi bi-file-earmark-text"></i> My CVs
+            </a>
+          </li>
+
+          <!-- Logout -->
+          <li class="nav-item">
+            <a href="{{ url_for('logout') }}" class="nav-link text-danger">
+              <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+          </li>
+        {% else %}
+          <!-- Login / Signup -->
+          <li class="nav-item">
+            <a href="{{ url_for('login') }}" class="nav-link">
+              <i class="bi bi-box-arrow-in-right"></i> Login
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{{ url_for('signup') }}" class="nav-link">
+              <i class="bi bi-person-plus"></i> Sign Up
+            </a>
+          </li>
+        {% endif %}
+
+      </ul>
+    </div>
+  </nav>
+
+  <!-- FLASH MESSAGES -->
+  <div class="container flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show mt-3">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="container mt-4">
+    {% block content %}{% endblock %}
+  </div>
+
+   <!-- ✅ FOOTER -->
+  <footer class="text-center mt-5 py-4" style="background:#f9fafb; border-top:1px solid #e5e7eb;">
+    <p style="margin:0; color:#6b7280;">
+      © 2025 Smart CV Generator. All rights reserved.
+      <a href="{{ url_for('terms') }}" class="ms-2 text-decoration-none">Terms</a> •
+      <a href="{{ url_for('privacy') }}" class="text-decoration-none">Privacy</a> •
+      <a href="{{ url_for('about') }}" class="text-decoration-none">About Us</a>
+    </p>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- ✅ Floating Chat Widget -->
+<style>
+  .chat-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0d6efd;
+    color: white;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 24px;
+    line-height: 55px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    z-index: 9999;
+  }
+  .chat-box {
+    display: none;
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 300px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    z-index: 9999;
+    flex-direction: column;
+  }
+  .chat-header {
+    background: #0d6efd;
+    color: white;
+    padding: 8px;
+    font-weight: bold;
+    text-align: center;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+  .chat-messages {
+    height: 250px;
+    overflow-y: auto;
+    padding: 10px;
+    font-size: 14px;
+  }
+  .chat-input {
+    display: flex;
+    border-top: 1px solid #ddd;
+  }
+  .chat-input input {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    outline: none;
+  }
+  .chat-input button {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+  }
+</style>
+
+<div class="chat-toggle">💬</div>
+<div class="chat-box">
+  <div class="chat-header">Smart CV Assistant</div>
+  <div class="chat-messages" id="chatMessages">
+    <p><b>🤖 Bot:</b> Hi! How can I help you with Smart CV today?</p>
+  </div>
+  <div class="chat-input">
+    <input type="text" id="chatInput" placeholder="Type a message...">
+    <button id="sendChat">Send</button>
+  </div>
+</div>
+
+<script>
+  const toggleBtn = document.querySelector('.chat-toggle');
+  const chatBox1 = document.querySelector('.chat-box');
+  const chatMessages1 = document.getElementById('chatMessages');
+  const chatInput1 = document.getElementById('chatInput');
+  const sendChat = document.getElementById('sendChat');
+
+  toggleBtn.addEventListener('click', () => {
+    chatBox1.style.display = chatBox1.style.display === 'flex' ? 'none' : 'flex';
+  });
+
+  async function sendMessage() {
+    const userMessage = chatInput1.value.trim();
+    if (!userMessage) return;
+
+    chatMessages1.innerHTML += `<p><b>👤 You:</b> ${userMessage}</p>`;
+    chatMessages1.scrollTop = chatMessages1.scrollHeight;
+    chatInput1.value = "";
+
+    const response = await fetch("/chatbot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: userMessage })
+    });
+
+    const data = await response.json();
+    chatMessages1.innerHTML += `<p><b>🤖 Bot:</b> ${data.reply}</p>`;
+    chatMessages1.scrollTop = chatMessages1.scrollHeight;
+  }
+
+  sendChat.addEventListener('click', sendMessage);
+  chatInput1.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendMessage();
+  });
+</script>
+<!-- ✅ Floating Chatbot Widget -->
+<style>
+  /* Floating button */
+  #chatbot-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0d6efd;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    z-index: 1000;
+  }
+
+  /* Chat window */
+  #chatbot-box {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 300px;
+    max-height: 400px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    display: none;
+    flex-direction: column;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    z-index: 1000;
+  }
+
+  #chatbot-header {
+    background: #0d6efd;
+    color: white;
+    padding: 10px;
+    font-weight: bold;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+  }
+
+  #chatbot-messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    max-height: 250px;
+    font-size: 14px;
+  }
+
+  #chatbot-input {
+    display: flex;
+    border-top: 1px solid #ddd;
+  }
+
+  #chatbot-input input {
+    flex: 1;
+    border: none;
+    padding: 8px;
+    outline: none;
+  }
+
+  #chatbot-input button {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+  }
+
+  .user-msg { text-align: right; color: #0d6efd; margin: 5px 0; }
+  .bot-msg { text-align: left; color: #333; margin: 5px 0; }
+</style>
+
+<!-- Floating button -->
+<button id="chatbot-btn">💬</button>
+
+<!-- Chat Window -->
+<div id="chatbot-box">
+  <div id="chatbot-header">🤖 Smart Assistant</div>
+  <div id="chatbot-messages"></div>
+  <div id="chatbot-input">
+    <input type="text" id="chatbot-text" placeholder="Ask me anything..." />
+    <button id="chatbot-send">Send</button>
+  </div>
+</div>
+
+<script>
+  const chatBtn = document.getElementById("chatbot-btn");
+  const chatBox = document.getElementById("chatbot-box");
+  const chatMessages = document.getElementById("chatbot-messages");
+  const chatInput = document.getElementById("chatbot-text");
+  const chatSend = document.getElementById("chatbot-send");
+
+  // Toggle chatbot window
+  chatBtn.addEventListener("click", () => {
+    chatBox.style.display = chatBox.style.display === "flex" ? "none" : "flex";
+  });
+
+  // Send message
+  async function sendMessage() {
+    const userMessage = chatInput.value.trim();
+    if (!userMessage) return;
+
+    // Show user message
+    chatMessages.innerHTML += `<div class="user-msg"><b>You:</b> ${userMessage}</div>`;
+    chatInput.value = "";
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    // Send to Flask backend
+    const response = await fetch("/chatbot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: userMessage })
+    });
+
+    const data = await response.json();
+    const botReply = data.reply;
+
+    // Show bot reply
+    chatMessages.innerHTML += `<div class="bot-msg"><b>Bot:</b> ${botReply}</div>`;
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  chatSend.addEventListener("click", sendMessage);
+  chatInput.addEventListener("keypress", e => {
+    if (e.key === "Enter") sendMessage();
+  });
+</script>
+
+</body>
+</html>
+
+
